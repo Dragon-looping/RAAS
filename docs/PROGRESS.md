@@ -7,7 +7,7 @@ Branch: `feat/raas-foundation`
 | # | Milestone | Commit Message | Status | Notes |
 | --- | --- | --- | --- | --- |
 | 01 | Repository initialization | `chore: initialize raas repository` | Completed | Added `CONTRIBUTING.md` and `docs/PROGRESS.md`. |
-| 02 | Project vision & README | `docs: add project vision and README` | Pending | |
+| 02 | Project vision & README | `docs: add project vision and README` | Completed | Updated `README.md` and added `docs/ARCHITECTURE.md`. |
 | 03 | Gitignore & env template | `chore: configure gitignore and env example` | Pending | |
 | 04 | Monorepo structure | `chore: establish monorepo structure` | Pending | |
 | 05 | Rust backend bootstrap | `feat: initialize Rust backend with Axum` | Pending | |
