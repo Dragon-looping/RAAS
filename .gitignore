@@ -1,0 +1,27 @@
+# Environment files (never commit real secrets or local overrides)
+.env
+.env.*
+!.env.example
+
+# Rust / Cargo
+**/target/
+**/*.rs.bk
+*.pdb
+
+# Node / Frontend
+**/node_modules/
+**/dist/
+**/.vite/
+*.tsbuildinfo
+**/coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
