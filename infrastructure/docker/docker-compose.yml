@@ -1,0 +1,27 @@
+# Local infrastructure definitions for RaaS.
+# Services are gated under the "storage" profile for Phase 2+ activation
+# (PostgreSQL and Redis are intentionally unused in Phase 1).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: raas-postgres
+    profiles: ["storage"]
+    environment:
+      POSTGRES_USER: raas
+      POSTGRES_PASSWORD: raas_dev_password
+      POSTGRES_DB: raas
+    ports:
+      - "5432:5432"
+    volumes:
+      - raas_pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: raas-redis
+    profiles: ["storage"]
+    ports:
+      - "6379:6379"
+
+volumes:
+  raas_pg_data:
