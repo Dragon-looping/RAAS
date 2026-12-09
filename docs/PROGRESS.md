@@ -1,6 +1,6 @@
 # RaaS — Engineering Progress Log
 
-Branch: `feat/raas-foundation`
+Branch: `feat/raas-backend-architecture` (Phase 1 preserved on `feat/raas-foundation`)
 
 Stack: Node.js 24, TypeScript, Fastify, Zod, Prisma ORM, PostgreSQL, Redis, React, Vite, Tailwind CSS, Framer Motion, Docker Compose, GitHub Actions, OpenAPI / Swagger.
 
@@ -24,16 +24,19 @@ Stack: Node.js 24, TypeScript, Fastify, Zod, Prisma ORM, PostgreSQL, Redis, Reac
 ## Roadmap Overview (69 Milestones)
 
 ### Phase 2: Data Layer & Persistence (Commits 11–20)
-- `11` `chore: configure Docker Compose for PostgreSQL and Redis`
-- `12` `feat: initialize Prisma ORM and PostgreSQL datasource`
-- `13` `feat: define initial User and Endpoint Prisma models`
-- `14` `feat: add initial Prisma database migrations`
-- `15` `feat: integrate Prisma client plugin into Fastify`
-- `16` `feat: add PostgreSQL readiness check to health endpoint`
-- `17` `feat: integrate Redis client and connection lifecycle`
-- `18` `feat: add Redis readiness check and cache helper`
-- `19` `chore: add database seed script for local development`
-- `20` `test: add persistence and cache integration tests`
+
+| # | Milestone | Commit Message | Status | Notes |
+| --- | --- | --- | --- | --- |
+| 11 | Docker Compose for PostgreSQL & Redis | `chore: configure Docker Compose for PostgreSQL and Redis` | Completed | Configured PostgreSQL 17 and Redis 7 with healthchecks, persistent volumes, env parameterization, and `.env.example` connection URLs. |
+| 12 | Prisma ORM & PostgreSQL datasource | `feat: initialize Prisma ORM and PostgreSQL datasource` | Pending | |
+| 13 | User & Endpoint Prisma models | `feat: define initial User and Endpoint Prisma models` | Pending | |
+| 14 | Initial Prisma database migrations | `feat: add initial Prisma database migrations` | Pending | |
+| 15 | Prisma client Fastify plugin | `feat: integrate Prisma client plugin into Fastify` | Pending | |
+| 16 | PostgreSQL health readiness check | `feat: add PostgreSQL readiness check to health endpoint` | Pending | |
+| 17 | Redis client & lifecycle | `feat: integrate Redis client and connection lifecycle` | Pending | |
+| 18 | Redis readiness check & cache helper | `feat: add Redis readiness check and cache helper` | Pending | |
+| 19 | Local database seed script | `chore: add database seed script for local development` | Pending | |
+| 20 | Persistence & cache integration tests | `test: add persistence and cache integration tests` | Pending | |
 
 ### Phase 3: Authentication & API Keys (Commits 21–30)
 - `21` `feat: add user registration endpoint with Zod validation`
