@@ -1,31 +1,40 @@
+import cors from '@fastify/cors';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { z } from 'zod';
-import type { LogLevel } from './config/env.js';
-
-const bootstrapResponseSchema = z.object({
-  service: z.string(),
-  status: z.string(),
-});
-
-export type BootstrapResponse = z.infer<typeof bootstrapResponseSchema>;
+import { loadConfig, type AppConfig } from './config/env.js';
+import {
+  registerHealthRoutes,
+  SERVICE_NAME,
+  SERVICE_VERSION,
+} from './routes/health.js';
 
 export interface BuildAppOptions {
+  config?: AppConfig;
   logger?: boolean;
-  logLevel?: LogLevel;
 }
 
-export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
+export async function buildApp(
+  options: BuildAppOptions = {},
+): Promise<FastifyInstance> {
+  const config = options.config ?? loadConfig();
   const loggerEnabled = options.logger ?? true;
+
   const app = Fastify({
-    logger: loggerEnabled ? { level: options.logLevel ?? 'info' } : false,
+    logger: loggerEnabled ? { level: config.logLevel } : false,
   });
 
-  app.get('/', (): BootstrapResponse => {
-    return bootstrapResponseSchema.parse({
-      service: 'raas-backend',
-      status: 'initialized',
-    });
+  await app.register(cors, {
+    origin: config.corsOrigin,
   });
+
+  app.get('/', () => {
+    return {
+      service: SERVICE_NAME,
+      version: SERVICE_VERSION,
+      status: 'ok',
+    };
+  });
+
+  registerHealthRoutes(app, config);
 
   return app;
 }

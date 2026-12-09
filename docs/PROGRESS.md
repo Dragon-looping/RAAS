@@ -16,7 +16,7 @@ Stack: Node.js 24, TypeScript, Fastify, Zod, Prisma ORM, PostgreSQL, Redis, Reac
 | 06 | React TypeScript frontend | `feat: initialize React TypeScript frontend` | Completed | Initialized Vite + React + strict TypeScript shell with `VITE_API_BASE_URL` config and smoke test. |
 | 07 | Tailwind & frontend tooling | `chore: configure Tailwind and frontend tooling` | Completed | Configured Tailwind CSS v4, Framer Motion, design tokens, `Navbar`, `StatusBadge`, and `HomePage` shell. |
 | 08 | Zod-validated backend configuration | `feat: add Zod-validated backend configuration` | Completed | Added `backend/src/config/env.ts` (`AppConfig`, `loadConfig`, `ConfigValidationError`), wired startup config, and added `env.test.ts`. |
-| 09 | Initial Fastify HTTP server | `feat: implement initial Fastify HTTP server` | Pending | |
+| 09 | Initial Fastify HTTP server | `feat: implement initial Fastify HTTP server` | Completed | Added `buildApp` factory, `@fastify/cors`, `GET /health`, graceful `SIGINT`/`SIGTERM` shutdown, and route/CORS tests. |
 | 10 | Backend & frontend smoke tests | `test: add backend and frontend smoke tests` | Pending | |
 
 ---
