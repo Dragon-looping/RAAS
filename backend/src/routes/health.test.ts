@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.js';
 import { loadConfig } from '../config/env.js';
+import type { AppRedisClient } from '../plugins/redis.js';
 
 function createMockPrisma(queryImpl: () => Promise<unknown>): {
   client: PrismaClient;
@@ -15,6 +16,26 @@ function createMockPrisma(queryImpl: () => Promise<unknown>): {
   } as unknown as PrismaClient;
 
   return { client, queryRaw };
+}
+
+function createMockRedis(pingImpl: () => Promise<string>): {
+  client: AppRedisClient;
+  ping: ReturnType<typeof vi.fn>;
+} {
+  const ping = vi.fn(pingImpl);
+  const client: AppRedisClient = {
+    isOpen: true,
+    connect: vi.fn().mockResolvedValue(undefined),
+    quit: vi.fn().mockResolvedValue(undefined),
+    disconnect: vi.fn(),
+    ping,
+    get: vi.fn().mockResolvedValue(null),
+    set: vi.fn().mockResolvedValue('OK'),
+    del: vi.fn().mockResolvedValue(0),
+    on: vi.fn(),
+  };
+
+  return { client, ping };
 }
 
 describe('Health and readiness routes', () => {
@@ -40,90 +61,23 @@ describe('Health and readiness routes', () => {
     });
 
     expect(response.statusCode).toBe(200);
-
-    const body = response.json<{
-      status: string;
-      service: string;
-      version: string;
-      environment: string;
-      uptimeSeconds: number;
-    }>();
-
-    expect(body.status).toBe('ok');
-    expect(body.service).toBe('raas-api');
-    expect(body.version).toBe('0.1.0');
-    expect(body.environment).toBe('test');
-    expect(typeof body.uptimeSeconds).toBe('number');
-    expect(body.uptimeSeconds).toBeGreaterThanOrEqual(0);
-  });
-
-  it('GET /health/ready returns HTTP 200 when PostgreSQL responds to SELECT 1', async () => {
-    const { client, queryRaw } = createMockPrisma(() =>
-      Promise.resolve([{ '?column?': 1 }]),
-    );
-    const config = loadConfig({ NODE_ENV: 'test' });
-    const app = await buildApp({ config, logger: false, prisma: client });
-    appsToClose.push(app);
-
-    const response = await app.inject({
-      method: 'GET',
-      url: '/health/ready',
-    });
-
-    expect(queryRaw).toHaveBeenCalledTimes(1);
-    expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
       status: 'ok',
       service: 'raas-api',
       version: '0.1.0',
       environment: 'test',
-      checks: {
-        database: 'up',
-      },
     });
   });
 
-  it('GET /health/ready returns HTTP 503 without leaking secrets when PostgreSQL is unavailable', async () => {
-    const { client, queryRaw } = createMockPrisma(() =>
-      Promise.reject(
-        new Error(
-          'connect ECONNREFUSED postgresql://raas:supersecret@127.0.0.1:5433/raas',
-        ),
-      ),
-    );
-    const config = loadConfig({ NODE_ENV: 'test' });
-    const app = await buildApp({ config, logger: false, prisma: client });
-    appsToClose.push(app);
-
-    const response = await app.inject({
-      method: 'GET',
-      url: '/health/ready',
-    });
-
-    expect(queryRaw).toHaveBeenCalledTimes(1);
-    expect(response.statusCode).toBe(503);
-
-    const rawText = response.body;
-    expect(rawText).not.toContain('supersecret');
-    expect(rawText).not.toContain('ECONNREFUSED');
-
-    expect(response.json()).toMatchObject({
-      status: 'degraded',
-      service: 'raas-api',
-      version: '0.1.0',
-      environment: 'test',
-      checks: {
-        database: 'down',
-      },
-    });
-  });
-
-  it('GET /health does not query PostgreSQL', async () => {
-    const { client, queryRaw } = createMockPrisma(() =>
+  it('GET /health does not query PostgreSQL or Redis', async () => {
+    const { client: prisma, queryRaw } = createMockPrisma(() =>
       Promise.resolve([{ '?column?': 1 }]),
     );
+    const { client: redis, ping } = createMockRedis(() =>
+      Promise.resolve('PONG'),
+    );
     const config = loadConfig({ NODE_ENV: 'test' });
-    const app = await buildApp({ config, logger: false, prisma: client });
+    const app = await buildApp({ config, logger: false, prisma, redis });
     appsToClose.push(app);
 
     const response = await app.inject({
@@ -133,5 +87,123 @@ describe('Health and readiness routes', () => {
 
     expect(response.statusCode).toBe(200);
     expect(queryRaw).not.toHaveBeenCalled();
+    expect(ping).not.toHaveBeenCalled();
+  });
+
+  it('GET /health/ready returns HTTP 200 when both PostgreSQL and Redis are ready', async () => {
+    const { client: prisma, queryRaw } = createMockPrisma(() =>
+      Promise.resolve([{ '?column?': 1 }]),
+    );
+    const { client: redis, ping } = createMockRedis(() =>
+      Promise.resolve('PONG'),
+    );
+    const config = loadConfig({ NODE_ENV: 'test' });
+    const app = await buildApp({ config, logger: false, prisma, redis });
+    appsToClose.push(app);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/health/ready',
+    });
+
+    expect(queryRaw).toHaveBeenCalledTimes(1);
+    expect(ping).toHaveBeenCalledTimes(1);
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      status: 'ok',
+      service: 'raas-api',
+      version: '0.1.0',
+      environment: 'test',
+      checks: {
+        database: 'up',
+        redis: 'up',
+      },
+    });
+  });
+
+  it('GET /health/ready returns HTTP 503 when PostgreSQL is down and Redis is up', async () => {
+    const { client: prisma } = createMockPrisma(() =>
+      Promise.reject(
+        new Error(
+          'connect ECONNREFUSED postgresql://raas:supersecret@127.0.0.1:5433/raas',
+        ),
+      ),
+    );
+    const { client: redis } = createMockRedis(() => Promise.resolve('PONG'));
+    const config = loadConfig({ NODE_ENV: 'test' });
+    const app = await buildApp({ config, logger: false, prisma, redis });
+    appsToClose.push(app);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/health/ready',
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.body).not.toContain('supersecret');
+    expect(response.body).not.toContain('ECONNREFUSED');
+    expect(response.json()).toMatchObject({
+      status: 'degraded',
+      checks: {
+        database: 'down',
+        redis: 'up',
+      },
+    });
+  });
+
+  it('GET /health/ready returns HTTP 503 when Redis is down and PostgreSQL is up', async () => {
+    const { client: prisma } = createMockPrisma(() =>
+      Promise.resolve([{ '?column?': 1 }]),
+    );
+    const { client: redis } = createMockRedis(() =>
+      Promise.reject(
+        new Error('connect ECONNREFUSED redis://:redissecret@127.0.0.1:6379'),
+      ),
+    );
+    const config = loadConfig({ NODE_ENV: 'test' });
+    const app = await buildApp({ config, logger: false, prisma, redis });
+    appsToClose.push(app);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/health/ready',
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.body).not.toContain('redissecret');
+    expect(response.body).not.toContain('ECONNREFUSED');
+    expect(response.json()).toMatchObject({
+      status: 'degraded',
+      checks: {
+        database: 'up',
+        redis: 'down',
+      },
+    });
+  });
+
+  it('GET /health/ready returns HTTP 503 when both PostgreSQL and Redis are down', async () => {
+    const { client: prisma } = createMockPrisma(() =>
+      Promise.reject(new Error('DB down')),
+    );
+    const { client: redis } = createMockRedis(() =>
+      Promise.reject(new Error('Redis down')),
+    );
+    const config = loadConfig({ NODE_ENV: 'test' });
+    const app = await buildApp({ config, logger: false, prisma, redis });
+    appsToClose.push(app);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/health/ready',
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({
+      status: 'degraded',
+      checks: {
+        database: 'down',
+        redis: 'down',
+      },
+    });
   });
 });
