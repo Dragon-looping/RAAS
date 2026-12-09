@@ -2,6 +2,8 @@
 
 Branch: `feat/raas-foundation`
 
+Stack: Node.js 24, TypeScript, Fastify, Zod, Prisma ORM, PostgreSQL, Redis, React, Vite, Tailwind CSS, Framer Motion, Docker Compose, GitHub Actions, OpenAPI / Swagger.
+
 ## Phase 1: Foundation (Commits 01–10)
 
 | # | Milestone | Commit Message | Status | Notes |
@@ -10,9 +12,84 @@ Branch: `feat/raas-foundation`
 | 02 | Project vision & README | `docs: add project vision and README` | Completed | Updated `README.md` and added `docs/ARCHITECTURE.md`. |
 | 03 | Gitignore & env template | `chore: configure gitignore and env example` | Completed | Added `.gitignore` and `.env.example`. |
 | 04 | Monorepo structure | `chore: establish monorepo structure` | Completed | Added `.editorconfig` and `infrastructure/docker/` definitions. |
-| 05 | Rust backend bootstrap | `feat: initialize Rust backend with Axum` | Pending | |
+| 05 | Node.js TypeScript backend bootstrap | `feat: initialize Node.js TypeScript backend with Fastify` | Completed | Migrated docs/tooling from Rust to Node.js 24 + TypeScript + Fastify + Zod; added `backend/` skeleton and unit tests. |
 | 06 | React TypeScript frontend | `feat: initialize React TypeScript frontend` | Pending | |
 | 07 | Tailwind & frontend tooling | `chore: configure Tailwind and frontend tooling` | Pending | |
-| 08 | Typed backend configuration | `feat: add typed backend configuration` | Pending | |
-| 09 | Initial Axum HTTP server | `feat: implement initial Axum HTTP server` | Pending | |
+| 08 | Zod-validated backend configuration | `feat: add Zod-validated backend configuration` | Pending | |
+| 09 | Initial Fastify HTTP server | `feat: implement initial Fastify HTTP server` | Pending | |
 | 10 | Backend & frontend smoke tests | `test: add backend and frontend smoke tests` | Pending | |
+
+---
+
+## Roadmap Overview (69 Milestones)
+
+### Phase 2: Data Layer & Persistence (Commits 11–20)
+- `11` `chore: configure Docker Compose for PostgreSQL and Redis`
+- `12` `feat: initialize Prisma ORM and PostgreSQL datasource`
+- `13` `feat: define initial User and Endpoint Prisma models`
+- `14` `feat: add initial Prisma database migrations`
+- `15` `feat: integrate Prisma client plugin into Fastify`
+- `16` `feat: add PostgreSQL readiness check to health endpoint`
+- `17` `feat: integrate Redis client and connection lifecycle`
+- `18` `feat: add Redis readiness check and cache helper`
+- `19` `chore: add database seed script for local development`
+- `20` `test: add persistence and cache integration tests`
+
+### Phase 3: Authentication & API Keys (Commits 21–30)
+- `21` `feat: add user registration endpoint with Zod validation`
+- `22` `feat: implement password hashing and login endpoint`
+- `23` `feat: add JWT session middleware for Fastify`
+- `24` `feat: design ApiKey Prisma model and migration`
+- `25` `feat: implement API key generation and hashing service`
+- `26` `feat: add API key management endpoints`
+- `27` `feat: implement API key authentication hook`
+- `28` `feat: build frontend auth pages and session state`
+- `29` `feat: build API key management UI`
+- `30` `test: add auth and API key flow tests`
+
+### Phase 4: Core Rickroll Endpoint Engine (Commits 31–42)
+- `31` `feat: design RickrollEndpoint schema and delivery modes`
+- `32` `feat: implement slug generator and collision checks`
+- `33` `feat: add endpoint CRUD service and Zod schemas`
+- `34` `feat: expose endpoint management REST routes`
+- `35` `feat: implement public Rickroll redirect and HTML modes`
+- `36` `feat: implement JSON, payload, and delayed Rickroll modes`
+- `37` `feat: add Redis slug lookup caching and invalidation`
+- `38` `feat: add custom response headers and status code options`
+- `39` `feat: build endpoint creator and editor UI`
+- `40` `feat: build endpoint list and quick-copy console`
+- `41` `feat: build interactive Rickroll preview mode`
+- `42` `test: add endpoint engine and delivery mode tests`
+
+### Phase 5: Rate Limiting, Analytics & Observability (Commits 43–52)
+- `43` `feat: implement Redis-backed rate limiting plugin`
+- `44` `feat: design HitEvent Prisma model for request telemetry`
+- `45` `feat: record public endpoint hit telemetry asynchronously`
+- `46` `feat: add endpoint analytics aggregation service`
+- `47` `feat: expose analytics summary and timeseries routes`
+- `48` `feat: add structured request correlation IDs`
+- `49` `feat: implement global Fastify error handler and codes`
+- `50` `feat: build analytics dashboard and hit log UI`
+- `51` `feat: add live endpoint tester panel in frontend`
+- `52` `test: add rate limiting and analytics tests`
+
+### Phase 6: OpenAPI / Swagger, Developer DX & Security Hardening (Commits 53–61)
+- `53` `feat: integrate @fastify/swagger and OpenAPI 3.1 spec`
+- `54` `feat: integrate @fastify/swagger-ui developer portal`
+- `55` `feat: annotate all REST routes with Zod OpenAPI schemas`
+- `56` `feat: add security headers and strict CORS configuration`
+- `57` `feat: add slug blocklist and abuse-prevention rules`
+- `58` `feat: implement endpoint import/export JSON spec`
+- `59` `feat: build in-app API docs and curl snippet generator`
+- `60` `docs: publish API reference and OpenAPI export guide`
+- `61` `test: add OpenAPI schema validation and security tests`
+
+### Phase 7: Containerization, CI/CD & Production Readiness (Commits 62–69)
+- `62` `chore: add multi-stage Dockerfile for Fastify backend`
+- `63` `chore: add multi-stage Dockerfile for React frontend`
+- `64` `chore: configure full-stack Docker Compose environment`
+- `65` `ci: add GitHub Actions workflow for backend lint, build, and tests`
+- `66` `ci: add GitHub Actions workflow for frontend lint, build, and tests`
+- `67` `feat: add graceful shutdown and production health probes`
+- `68` `test: add end-to-end full-stack smoke suite`
+- `69` `docs: finalize v1.0 release notes and deployment guide`

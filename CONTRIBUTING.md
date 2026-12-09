@@ -4,21 +4,21 @@ RaaS (Rickroll as a Service) is a developer platform with a humorous premise and
 
 ## Prerequisites
 
-- **Rust** (stable toolchain via `rustup`, with `rustfmt` and `clippy`)
-- **Node.js** (v20+ recommended) and **npm**
+- **Node.js** (v24+ required) and **npm**
 - **Git**
+- **Docker & Docker Compose** (optional in Phase 1; required for PostgreSQL and Redis in Phase 2+)
 
 ## Repository Layout
 
-- `backend/` — Rust + Axum modular monolith API server
+- `backend/` — Node.js 24 + TypeScript + Fastify modular monolith API server
 - `frontend/` — React + TypeScript + Vite web application
-- `infrastructure/` — Docker and local environment definitions
-- `docs/` — Architecture notes and milestone progress logs
+- `infrastructure/` — Docker Compose and local environment definitions
+- `docs/` — Architecture notes and 69-milestone progress logs
 
 ## Branch & Commit Discipline
 
 - Work on feature branches (e.g., `feat/raas-foundation`).
-- Never rewrite shared Git history or commit `.env` files, secrets, or build artifacts (`target/`, `node_modules/`, `dist/`).
+- Never rewrite shared Git history or commit `.env` files, secrets, or build artifacts (`node_modules/`, `dist/`).
 - Use clear, scoped Conventional Commits (`feat:`, `chore:`, `docs:`, `test:`, `fix:`).
 
 ## Quality Checks
@@ -27,9 +27,10 @@ Before committing changes:
 
 ### Backend (`backend/`)
 ```bash
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+npm run typecheck
+npm run lint
+npm run build
+npm test
 ```
 
 ### Frontend (`frontend/`)

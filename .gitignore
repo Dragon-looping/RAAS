@@ -3,17 +3,16 @@
 .env.*
 !.env.example
 
-# Rust / Cargo
-**/target/
-**/*.rs.bk
-*.pdb
-
-# Node / Frontend
+# Node / TypeScript / Frontend / Backend
 **/node_modules/
 **/dist/
 **/.vite/
 *.tsbuildinfo
 **/coverage/
+
+# Prisma local artifacts
+prisma/*.db
+prisma/*.db-journal
 
 # Logs
 *.log
