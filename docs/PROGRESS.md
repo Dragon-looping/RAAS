@@ -31,7 +31,7 @@ Stack: Node.js 24, TypeScript, Fastify, Zod, Prisma ORM, PostgreSQL, Redis, Reac
 | 12 | Prisma ORM & PostgreSQL datasource | `feat: initialize Prisma ORM and PostgreSQL datasource` | Completed | Added Prisma 6 (`prisma`, `@prisma/client`), `backend/prisma/schema.prisma` with PostgreSQL `DATABASE_URL`, and optional `DATABASE_URL` Zod validation. |
 | 13 | User & Endpoint Prisma models | `feat: define initial User and Endpoint Prisma models` | Completed | Defined `User`, `Endpoint`, and `DeliveryMode` models in `backend/prisma/schema.prisma` with UUID keys, timestamps, indexes, and cascade relations. |
 | 14 | Initial Prisma database migrations | `feat: add initial Prisma database migrations` | Completed | Generated and applied `20261209150801_init` migration creating `DeliveryMode`, `users`, `endpoints`, indexes, and foreign key constraints. |
-| 15 | Prisma client Fastify plugin | `feat: integrate Prisma client plugin into Fastify` | Pending | |
+| 15 | Prisma client Fastify plugin | `feat: integrate Prisma client plugin into Fastify` | Completed | Added `fastify-plugin` Prisma plugin (`backend/src/plugins/prisma.ts`) with typed decoration, `onReady`/`onClose` lifecycle hooks, `buildApp` registration, and unit tests. |
 | 16 | PostgreSQL health readiness check | `feat: add PostgreSQL readiness check to health endpoint` | Pending | |
 | 17 | Redis client & lifecycle | `feat: integrate Redis client and connection lifecycle` | Pending | |
 | 18 | Redis readiness check & cache helper | `feat: add Redis readiness check and cache helper` | Pending | |
