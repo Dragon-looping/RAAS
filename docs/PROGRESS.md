@@ -14,7 +14,7 @@ Stack: Node.js 24, TypeScript, Fastify, Zod, Prisma ORM, PostgreSQL, Redis, Reac
 | 04 | Monorepo structure | `chore: establish monorepo structure` | Completed | Added `.editorconfig` and `infrastructure/docker/` definitions. |
 | 05 | Node.js TypeScript backend bootstrap | `feat: initialize Node.js TypeScript backend with Fastify` | Completed | Migrated docs/tooling from Rust to Node.js 24 + TypeScript + Fastify + Zod; added `backend/` skeleton and unit tests. |
 | 06 | React TypeScript frontend | `feat: initialize React TypeScript frontend` | Completed | Initialized Vite + React + strict TypeScript shell with `VITE_API_BASE_URL` config and smoke test. |
-| 07 | Tailwind & frontend tooling | `chore: configure Tailwind and frontend tooling` | Pending | |
+| 07 | Tailwind & frontend tooling | `chore: configure Tailwind and frontend tooling` | Completed | Configured Tailwind CSS v4, Framer Motion, design tokens, `Navbar`, `StatusBadge`, and `HomePage` shell. |
 | 08 | Zod-validated backend configuration | `feat: add Zod-validated backend configuration` | Pending | |
 | 09 | Initial Fastify HTTP server | `feat: implement initial Fastify HTTP server` | Pending | |
 | 10 | Backend & frontend smoke tests | `test: add backend and frontend smoke tests` | Pending | |
