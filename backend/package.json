@@ -15,7 +15,11 @@
     "lint": "eslint src",
     "test": "vitest run",
     "prisma:validate": "prisma validate",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "db:seed": "prisma db seed"
+  },
+  "prisma": {
+    "seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.1",
