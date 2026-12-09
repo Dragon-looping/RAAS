@@ -1,13 +1,15 @@
 import { buildApp } from './app.js';
-
-const HOST = '127.0.0.1';
-const PORT = 8080;
+import { loadConfig } from './config/env.js';
 
 async function start(): Promise<void> {
-  const app = buildApp({ logger: true });
+  const config = loadConfig();
+  const app = buildApp({
+    logger: true,
+    logLevel: config.logLevel,
+  });
 
   try {
-    await app.listen({ host: HOST, port: PORT });
+    await app.listen({ host: config.host, port: config.port });
   } catch (err) {
     app.log.error(err, 'Failed to start RaaS backend');
     process.exit(1);
