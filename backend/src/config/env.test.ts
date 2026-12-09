@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { ConfigValidationError, loadConfig } from './env.js';
+
+describe('loadConfig', () => {
+  it('returns sensible defaults when environment variables are omitted', () => {
+    const config = loadConfig({});
+
+    expect(config).toEqual({
+      nodeEnv: 'development',
+      host: '127.0.0.1',
+      port: 8080,
+      logLevel: 'info',
+      corsOrigin: 'http://localhost:5173',
+    });
+  });
+
+  it('parses valid environment overrides', () => {
+    const config = loadConfig({
+      NODE_ENV: 'production',
+      HOST: '0.0.0.0',
+      PORT: '3000',
+      LOG_LEVEL: 'warn',
+      CORS_ORIGIN: 'https://raas.example.com',
+    });
+
+    expect(config).toEqual({
+      nodeEnv: 'production',
+      host: '0.0.0.0',
+      port: 3000,
+      logLevel: 'warn',
+      corsOrigin: 'https://raas.example.com',
+    });
+  });
+
+  it('rejects invalid PORT values', () => {
+    for (const badPort of ['abc', '0', '-1', '65536', '80.5']) {
+      expect(() => loadConfig({ PORT: badPort })).toThrow(ConfigValidationError);
+    }
+  });
+
+  it('rejects invalid NODE_ENV values', () => {
+    expect(() => loadConfig({ NODE_ENV: 'staging' })).toThrow(
+      ConfigValidationError,
+    );
+  });
+
+  it('formats readable validation errors without throwing raw Zod internals', () => {
+    let caught: unknown;
+    try {
+      loadConfig({
+        NODE_ENV: 'invalid',
+        PORT: 'not-a-number',
+        LOG_LEVEL: 'verbose',
+      });
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(ConfigValidationError);
+    const message = (caught as ConfigValidationError).message;
+    expect(message).toContain('Invalid backend configuration:');
+    expect(message).toContain('- NODE_ENV:');
+    expect(message).toContain('- PORT:');
+    expect(message).toContain('- LOG_LEVEL:');
+  });
+});

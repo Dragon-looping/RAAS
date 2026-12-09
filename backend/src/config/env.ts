@@ -1,0 +1,87 @@
+import { z } from 'zod';
+
+const NODE_ENV_VALUES = ['development', 'test', 'production'] as const;
+const LOG_LEVEL_VALUES = [
+  'fatal',
+  'error',
+  'warn',
+  'info',
+  'debug',
+  'trace',
+  'silent',
+] as const;
+
+export type NodeEnv = (typeof NODE_ENV_VALUES)[number];
+export type LogLevel = (typeof LOG_LEVEL_VALUES)[number];
+
+const portSchema = z.preprocess(
+  (value) => (value === undefined || value === '' ? 8080 : Number(value)),
+  z
+    .number({ invalid_type_error: 'PORT must be a valid integer' })
+    .int('PORT must be a whole integer')
+    .min(1, 'PORT must be between 1 and 65535')
+    .max(65535, 'PORT must be between 1 and 65535'),
+);
+
+export const envSchema = z.object({
+  NODE_ENV: z.enum(NODE_ENV_VALUES).default('development'),
+  HOST: z.string().trim().min(1, 'HOST cannot be empty').default('127.0.0.1'),
+  PORT: portSchema,
+  LOG_LEVEL: z.enum(LOG_LEVEL_VALUES).default('info'),
+  CORS_ORIGIN: z
+    .string()
+    .trim()
+    .min(1, 'CORS_ORIGIN cannot be empty')
+    .default('http://localhost:5173'),
+});
+
+export interface AppConfig {
+  readonly nodeEnv: NodeEnv;
+  readonly host: string;
+  readonly port: number;
+  readonly logLevel: LogLevel;
+  readonly corsOrigin: string;
+}
+
+export class ConfigValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConfigValidationError';
+  }
+}
+
+function formatZodIssues(issues: readonly z.ZodIssue[]): string {
+  return issues
+    .map((issue) => {
+      const field = issue.path.length > 0 ? issue.path.join('.') : 'config';
+      return `- ${field}: ${issue.message}`;
+    })
+    .join('\n');
+}
+
+export function loadConfig(
+  rawEnv: Record<string, string | undefined> = process.env,
+): AppConfig {
+  const result = envSchema.safeParse({
+    NODE_ENV: rawEnv.NODE_ENV,
+    HOST: rawEnv.HOST,
+    PORT: rawEnv.PORT,
+    LOG_LEVEL: rawEnv.LOG_LEVEL,
+    CORS_ORIGIN: rawEnv.CORS_ORIGIN,
+  });
+
+  if (!result.success) {
+    const details = formatZodIssues(result.error.issues);
+    throw new ConfigValidationError(
+      `Invalid backend configuration:\n${details}`,
+    );
+  }
+
+  return {
+    nodeEnv: result.data.NODE_ENV,
+    host: result.data.HOST,
+    port: result.data.PORT,
+    logLevel: result.data.LOG_LEVEL,
+    corsOrigin: result.data.CORS_ORIGIN,
+  };
+}
