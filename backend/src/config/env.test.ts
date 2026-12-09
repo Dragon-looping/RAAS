@@ -63,4 +63,34 @@ describe('loadConfig', () => {
     expect(message).toContain('- PORT:');
     expect(message).toContain('- LOG_LEVEL:');
   });
+
+  it('accepts valid DATABASE_URL overrides and rejects invalid schemes', () => {
+    const validUrl =
+      'postgresql://raas:secret@127.0.0.1:5432/raas?schema=public';
+    const config = loadConfig({ DATABASE_URL: validUrl });
+    expect(config.databaseUrl).toBe(validUrl);
+
+    expect(() =>
+      loadConfig({ DATABASE_URL: 'mysql://user:pass@localhost:3306/raas' }),
+    ).toThrow(ConfigValidationError);
+    expect(() => loadConfig({ DATABASE_URL: 'not-a-url' })).toThrow(
+      ConfigValidationError,
+    );
+  });
+
+  it('accepts valid REDIS_URL overrides and rejects invalid schemes', () => {
+    const validUrl = 'redis://127.0.0.1:6379';
+    const config = loadConfig({ REDIS_URL: validUrl });
+    expect(config.redisUrl).toBe(validUrl);
+
+    const tlsConfig = loadConfig({ REDIS_URL: 'rediss://cache.example.com:6380' });
+    expect(tlsConfig.redisUrl).toBe('rediss://cache.example.com:6380');
+
+    expect(() =>
+      loadConfig({ REDIS_URL: 'http://127.0.0.1:6379' }),
+    ).toThrow(ConfigValidationError);
+    expect(() => loadConfig({ REDIS_URL: 'not-a-url' })).toThrow(
+      ConfigValidationError,
+    );
+  });
 });

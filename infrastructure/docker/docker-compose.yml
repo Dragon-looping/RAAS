@@ -1,27 +1,47 @@
-# Local infrastructure definitions for RaaS.
-# Services are gated under the "storage" profile for Phase 2+ activation
-# (PostgreSQL and Redis are intentionally unused in Phase 1).
-
 services:
   postgres:
     image: postgres:17-alpine
     container_name: raas-postgres
-    profiles: ["storage"]
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: raas
-      POSTGRES_PASSWORD: raas_dev_password
-      POSTGRES_DB: raas
+      POSTGRES_USER: ${POSTGRES_USER:-raas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-raas_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-raas}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - raas_pg_data:/var/lib/postgresql/data
+    networks:
+      - raas-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-raas} -d ${POSTGRES_DB:-raas}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
 
   redis:
     image: redis:7-alpine
     container_name: raas-redis
-    profiles: ["storage"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - raas_redis_data:/data
+    networks:
+      - raas-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+networks:
+  raas-net:
+    driver: bridge
 
 volumes:
   raas_pg_data:
+  raas_redis_data:

@@ -33,6 +33,15 @@ npm run build
 npm test
 ```
 
+### Local Database Seed (`backend/`)
+```bash
+# Seed local development user and sample Rickroll endpoints (idempotent, blocked in production)
+npm run db:seed
+
+# Inspect seeded records in Prisma Studio
+npx prisma studio
+```
+
 ### Frontend (`frontend/`)
 ```bash
 npm run lint
