@@ -23,6 +23,18 @@ const portSchema = z.preprocess(
     .max(65535, 'PORT must be between 1 and 65535'),
 );
 
+const databaseUrlSchema = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z
+    .string()
+    .url('DATABASE_URL must be a valid connection URL')
+    .refine(
+      (url) => url.startsWith('postgresql://') || url.startsWith('postgres://'),
+      'DATABASE_URL must use the postgresql:// or postgres:// scheme',
+    )
+    .optional(),
+);
+
 export const envSchema = z.object({
   NODE_ENV: z.enum(NODE_ENV_VALUES).default('development'),
   HOST: z.string().trim().min(1, 'HOST cannot be empty').default('127.0.0.1'),
@@ -33,6 +45,7 @@ export const envSchema = z.object({
     .trim()
     .min(1, 'CORS_ORIGIN cannot be empty')
     .default('http://localhost:5173'),
+  DATABASE_URL: databaseUrlSchema,
 });
 
 export interface AppConfig {
@@ -41,6 +54,7 @@ export interface AppConfig {
   readonly port: number;
   readonly logLevel: LogLevel;
   readonly corsOrigin: string;
+  readonly databaseUrl?: string;
 }
 
 export class ConfigValidationError extends Error {
@@ -68,6 +82,7 @@ export function loadConfig(
     PORT: rawEnv.PORT,
     LOG_LEVEL: rawEnv.LOG_LEVEL,
     CORS_ORIGIN: rawEnv.CORS_ORIGIN,
+    DATABASE_URL: rawEnv.DATABASE_URL,
   });
 
   if (!result.success) {
@@ -83,5 +98,8 @@ export function loadConfig(
     port: result.data.PORT,
     logLevel: result.data.LOG_LEVEL,
     corsOrigin: result.data.CORS_ORIGIN,
+    ...(result.data.DATABASE_URL !== undefined
+      ? { databaseUrl: result.data.DATABASE_URL }
+      : {}),
   };
 }
