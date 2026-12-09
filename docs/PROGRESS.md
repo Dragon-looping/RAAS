@@ -36,7 +36,7 @@ Stack: Node.js 24, TypeScript, Fastify, Zod, Prisma ORM, PostgreSQL, Redis, Reac
 | 17 | Redis client & lifecycle | `feat: integrate Redis client and connection lifecycle` | Completed | Added `redis` (`^6.4.0`), `REDIS_URL` Zod validation, `redisPlugin` (`backend/src/plugins/redis.ts`) with `onReady`/`onClose` lifecycle, safe error handling, and unit tests. |
 | 18 | Redis readiness check & cache helper | `feat: add Redis readiness check and cache helper` | Completed | Extended `GET /health/ready` with Redis `PING` check, created typed `RedisCache` helper (`backend/src/cache/redisCache.ts`), verified live Docker Redis `PING`, and added unit tests. |
 | 19 | Local database seed script | `chore: add database seed script for local development` | Completed | Added idempotent `backend/src/db/seed.ts` with production guard, `db:seed` / `prisma.seed` config, seed unit tests, and double-run verification against PostgreSQL. |
-| 20 | Persistence & cache integration tests | `test: add persistence and cache integration tests` | Pending | |
+| 20 | Persistence & cache integration tests | `test: add persistence and cache integration test suite` | Completed | Added `persistenceAndCache.integration.test.ts` and `npm run test:integration` verifying real PostgreSQL/Prisma constraints, Redis cache & TTL, and `/health/ready` with isolated cleanup. |
 
 ### Phase 3: Authentication & API Keys (Commits 21–30)
 - `21` `feat: add user registration endpoint with Zod validation`
