@@ -35,6 +35,18 @@ const databaseUrlSchema = z.preprocess(
     .optional(),
 );
 
+const redisUrlSchema = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z
+    .string()
+    .url('REDIS_URL must be a valid connection URL')
+    .refine(
+      (url) => url.startsWith('redis://') || url.startsWith('rediss://'),
+      'REDIS_URL must use the redis:// or rediss:// scheme',
+    )
+    .optional(),
+);
+
 export const envSchema = z.object({
   NODE_ENV: z.enum(NODE_ENV_VALUES).default('development'),
   HOST: z.string().trim().min(1, 'HOST cannot be empty').default('127.0.0.1'),
@@ -46,6 +58,7 @@ export const envSchema = z.object({
     .min(1, 'CORS_ORIGIN cannot be empty')
     .default('http://localhost:5173'),
   DATABASE_URL: databaseUrlSchema,
+  REDIS_URL: redisUrlSchema,
 });
 
 export interface AppConfig {
@@ -55,6 +68,7 @@ export interface AppConfig {
   readonly logLevel: LogLevel;
   readonly corsOrigin: string;
   readonly databaseUrl?: string;
+  readonly redisUrl?: string;
 }
 
 export class ConfigValidationError extends Error {
@@ -83,6 +97,7 @@ export function loadConfig(
     LOG_LEVEL: rawEnv.LOG_LEVEL,
     CORS_ORIGIN: rawEnv.CORS_ORIGIN,
     DATABASE_URL: rawEnv.DATABASE_URL,
+    REDIS_URL: rawEnv.REDIS_URL,
   });
 
   if (!result.success) {
@@ -100,6 +115,9 @@ export function loadConfig(
     corsOrigin: result.data.CORS_ORIGIN,
     ...(result.data.DATABASE_URL !== undefined
       ? { databaseUrl: result.data.DATABASE_URL }
+      : {}),
+    ...(result.data.REDIS_URL !== undefined
+      ? { redisUrl: result.data.REDIS_URL }
       : {}),
   };
 }

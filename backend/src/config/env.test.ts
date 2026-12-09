@@ -77,4 +77,20 @@ describe('loadConfig', () => {
       ConfigValidationError,
     );
   });
+
+  it('accepts valid REDIS_URL overrides and rejects invalid schemes', () => {
+    const validUrl = 'redis://127.0.0.1:6379';
+    const config = loadConfig({ REDIS_URL: validUrl });
+    expect(config.redisUrl).toBe(validUrl);
+
+    const tlsConfig = loadConfig({ REDIS_URL: 'rediss://cache.example.com:6380' });
+    expect(tlsConfig.redisUrl).toBe('rediss://cache.example.com:6380');
+
+    expect(() =>
+      loadConfig({ REDIS_URL: 'http://127.0.0.1:6379' }),
+    ).toThrow(ConfigValidationError);
+    expect(() => loadConfig({ REDIS_URL: 'not-a-url' })).toThrow(
+      ConfigValidationError,
+    );
+  });
 });
